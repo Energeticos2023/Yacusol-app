@@ -96,7 +96,7 @@
               <label>Distrito <input name="distrito" placeholder="Huaraz, Independencia..."></label>
               <label>Origen <select name="fuente"><option value="whatsapp">WhatsApp</option><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="web">Web</option><option value="referido">Referido</option><option value="manual">Manual</option><option value="otro">Otro</option></select></label>
               <label>Personas en el hogar <input name="personas" type="number" min="1" max="100"></label>
-              <label>Campaña <input name="campana" placeholder="Navidad 2026"></label>
+              <label>Campaña <input name="campana" placeholder="Campaña o canal de captación"></label>
               <label class="wide">¿Qué necesita? <textarea name="necesidad" rows="2"></textarea></label>
               <button type="submit" class="primary wide">Guardar prospecto</button>
             </form>
@@ -163,12 +163,11 @@
               <label>Vigencia hasta <input id="quote-expiration" type="date" name="valido_hasta" required></label>
               <label class="wide">Alcance del suministro
                 <select id="quote-package" name="paquete">
-                  <option value="navidad_2026">Promoción Navidad 2026 · + barra de magnesio y resistencia incluidos</option>
                   <option value="regular">Terma regular · termotanque, tubos y estructura</option>
                 </select>
               </label>
               <div class="wide">
-                <strong>Adicionales opcionales (no se cobran si ya están incluidos)</strong>
+                <strong>Adicionales opcionales (se cotizan por separado)</strong>
                 <div id="quote-extras" class="quote-extra-grid">
                   <label><input type="checkbox" value="magnesio"> Barra de magnesio · S/ 80</label>
                   <label><input type="checkbox" value="resistencia"> Resistencia eléctrica · S/ 110</label>
@@ -524,6 +523,6 @@
   </dialog>
   <script src="./pwa.js?v=20261109-pwa1" defer></script>
   <script src="./movil.js?v=20261110-movil1" defer></script>
-  <script src="./app.js?v=20261108-instalador2" defer></script>
+  <script src="./app.js?v=20270101-tarifa-regular" defer></script>
 </body>
 </html>
