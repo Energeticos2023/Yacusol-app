@@ -32,6 +32,6 @@ window.ASISTENTE_CONFIG = {
   componentesPaquete: ["valvula","asistente","magnesio","controlador","resistencia"],
   instalacionIncluida: true,
 
-  /* Promoción vigente (la misma de la ventana de bienvenida). Déjalo en {} cuando termine. */
-  descuentos: {120:50, 150:50, 250:100, 300:100}
+  /* Sin descuentos vigentes desde el 01/01/2027. */
+  descuentos: {}
 };
