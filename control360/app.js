@@ -732,35 +732,33 @@ const QUOTE_EXCLUSIONS=[
  "Transporte o flete"
 ];
 const QUOTE_INCLUDED_REGULAR=["Termotanque YACUSOL baja presión","Tubos al vacío","Estructura de soporte del termotanque y los tubos"];
-const QUOTE_INCLUDED_NAVIDAD=[...QUOTE_INCLUDED_REGULAR,"Barra de magnesio","Resistencia eléctrica de respaldo"];
 function getQuoteState(){
  const capacity=Number($("quote-capacity").value),amount=Number($("quote-quantity").value);
  const brand=$("quote-brand").value;
  const validatedPrice=brand==="YACUSOL"&&Object.hasOwn(YACUSOL_PRICES,capacity);
- const promo=validatedPrice&&$("quote-package").value==="navidad_2026";
+ // Las nuevas cotizaciones son regulares; el paquete histórico no puede reactivarse desde el formulario.
  const selected=validatedPrice?[...$("quote-extras").querySelectorAll('input[type="checkbox"]:checked')]
   .map(x=>x.value).filter(x=>Object.hasOwn(YACUSOL_EXTRAS,x)):[];
- const chosen=selected.filter(id=>!(promo&&["magnesio","resistencia"].includes(id)));
- const extras=chosen.map(id=>({id,nombre:YACUSOL_EXTRAS[id].nombre,precio:YACUSOL_EXTRAS[id].precio}));
+ const extras=selected.map(id=>({id,nombre:YACUSOL_EXTRAS[id].nombre,precio:YACUSOL_EXTRAS[id].precio}));
  const manualUnit=Number($("quote-manual-price").value);
  const manualAllowed=!validatedPrice&&brand!=="YACUSOL"&&Number.isFinite(manualUnit)&&manualUnit>0;
  const manualIncludes=$("quote-manual-included").value.split("\n").map(x=>x.trim()).filter(Boolean);
  const manualExcludes=$("quote-manual-excluded").value.split("\n").map(x=>x.trim()).filter(Boolean);
  const unitBase=validatedPrice?YACUSOL_PRICES[capacity]:manualAllowed?manualUnit:null;
  const unitPrice=validatedPrice?unitBase+extras.reduce((a,x)=>a+x.precio,0):manualAllowed?manualUnit:null;
- const included=validatedPrice?(promo?QUOTE_INCLUDED_NAVIDAD.slice():QUOTE_INCLUDED_REGULAR.slice()):manualIncludes;
+ const included=validatedPrice?QUOTE_INCLUDED_REGULAR.slice():manualIncludes;
  for(const x of extras)included.push(x.nombre+" (adicional presupuestado)");
  const exclusions=(validatedPrice?QUOTE_EXCLUSIONS:manualExcludes).filter(x=>
    !(x==="Tanque asistente"&&extras.some(e=>e.id.startsWith("tanque"))) &&
    !(x==="Válvula termostática"&&extras.some(e=>e.id==="valvula")) &&
    !(x==="Pantalla controladora electrónica"&&extras.some(e=>e.id==="controlador")) &&
    !(x==="Instalación y conexión hidráulica"&&extras.some(e=>e.id==="instalacion")));
- return {brand,validatedPrice,manualAllowed,capacity,amount,promo,unitBase,unitPrice,extras,included,exclusions,total:unitPrice!==null?Math.round(unitPrice*amount*100)/100:null};
+ return {brand,validatedPrice,manualAllowed,capacity,amount,unitBase,unitPrice,extras,included,exclusions,total:unitPrice!==null?Math.round(unitPrice*amount*100)/100:null};
 }
 function updateQuoteEstimate(){
  const v=getQuoteState();
  for(const input of $("quote-extras").querySelectorAll('input[type="checkbox"]')){
-   input.disabled=!v.validatedPrice||(v.promo&&["magnesio","resistencia"].includes(input.value));
+   input.disabled=!v.validatedPrice;
    if(input.disabled)input.checked=false;
  }
  $("quote-capacity").querySelectorAll("option").forEach(o=>{if(v.brand!=="YACUSOL")o.textContent=o.value==="0"?"Otra capacidad: especificar en modelo":o.value+" litros · precio por confirmar";else if(o.value==="0")o.textContent="Otra capacidad · por consultar";else o.textContent=o.value+" litros · "+money(YACUSOL_PRICES[Number(o.value)]);});
@@ -819,7 +817,7 @@ function currentQuoteSnapshot(){
  marca:v.brand,modelo_fabricante:data.modelo_fabricante?.trim()||null,
  modelo:"Terma solar "+v.brand+(v.validatedPrice?" de baja presión":"")+(v.capacity?" "+v.capacity+" L":" · capacidad por confirmar"),
  capacidad_l:v.capacity||null,cantidad:v.amount,precio_unitario:v.unitPrice,precio_total:v.total,
- moneda:"PEN",igv_incluido:v.validatedPrice?true:!!data.igv_manual,modalidad:v.promo?"navidad_2026":"regular",
+ moneda:"PEN",igv_incluido:v.validatedPrice?true:!!data.igv_manual,modalidad:"regular",
  adicionales:v.extras.map(e=>({id:e.id,nombre:e.nombre,precio:e.precio})),
  componentes:v.included,exclusiones:v.exclusions,
  notas:data.notas?.trim()||null,valido_hasta:data.valido_hasta,
